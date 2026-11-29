@@ -1,0 +1,31 @@
+openapi: 3.1.0
+info:
+  title: FinZen · Disponibilidad
+  version: 1.0.0
+paths:
+  /api/actuator/health/readiness:
+    get:
+      operationId: getReadiness
+      summary: Consultar la disponibilidad de la API y su conexión con PostgreSQL
+      security: []
+      responses:
+        '200':
+          description: API disponible
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    const: UP
+        '503':
+          description: API no disponible
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    enum: [DOWN, OUT_OF_SERVICE]

@@ -1,0 +1,17 @@
+{
+  "description": "Verificación SDD de FinZen al cerrar un turno",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "path=\"$PWD\"; while :; do for script in \"$path/finzen-backend/scripts/codex-stop.py\" \"$path/scripts/codex-stop.py\"; do if [ -f \"$script\" ]; then exec python3 \"$script\"; fi; done; [ \"$path\" = \"/\" ] && break; path=$(dirname \"$path\"); done; exec python3 -c 'import json,sys; event=json.load(sys.stdin); reason=\"FinZen: abre el workspace con ambos repositorios para ejecutar el hook SDD.\"; print(json.dumps({\"systemMessage\": reason} if event.get(\"stop_hook_active\") else {\"decision\":\"block\",\"reason\":reason}))'",
+            "timeout": 880,
+            "statusMessage": "Verificando el cierre SDD de FinZen"
+          }
+        ]
+      }
+    ]
+  }
+}
