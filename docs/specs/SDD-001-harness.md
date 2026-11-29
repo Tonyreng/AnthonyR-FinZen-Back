@@ -1,10 +1,10 @@
 # SDD-001 · Harness de desarrollo y verificación
 
-Status: active
+Status: implemented
 Owner: finzen-backend
 Affected: finzen-backend, finzen-frontend
 Approved-by: solicitud explícita del desarrollador para incorporar el harness
-Human-acceptance: pending
+Human-acceptance: accepted by Anthony Rengifo | 2026-11-29, confirmación en la sesión de Codex del recorrido en escritorio y ancho móvil
 
 ## Objetivo
 
@@ -45,14 +45,14 @@ El [contrato HTTP de disponibilidad](../openapi.yaml) describe la ruta y sus res
 ## Evidencia y aceptación
 
 - CA-01 | `./scripts/verify.sh --test IsolatedDatabaseIT` y `./scripts/verify.sh` devolvieron `Tests run: 2, Failures: 0, Errors: 0, Skipped: 0` y `Limpieza OK`. Las migraciones se aplicaron en infraestructura descartable.
-- CA-02 | `./scripts/verify.sh --smoke` devolvió `2 passed` en Chromium de escritorio y móvil. La aceptación humana sigue pendiente.
+- CA-02 | `./scripts/verify.sh --smoke` devolvió `2 passed` en Chromium de escritorio y móvil. El desarrollador confirmó el resultado visible en ambos tamaños el 29 de noviembre de 2026.
 - CA-03 | `./scripts/prove-harness.sh` devolvió `Fallo controlado OK: dos aserciones detectaron la regresión y la ejecución se limpió.` El artefacto restaurado devolvió `2 passed` y `Limpieza OK`. La ejecución roja conservó trazas y capturas.
-- CA-04 | `python3 scripts/test-check-specs.py` devolvió `Ran 4 tests` y `OK`. `check-specs.py --changed` rechazó una edición de `V1` en una copia descartable. El handler `Stop` pidió continuar con `FINZEN_SPEC=SDD-999`, reportó el fallo persistente en la segunda llamada y devolvió `FinZen: controles de cierre ejecutados correctamente.` con `SDD-001`. Pendiente revisar y confiar en la definición desde la interfaz de Codex.
-- CA-05 | `finzen-frontend/scripts/verify.sh` devolvió `Frontend OK: tipos y artefacto estático compilados con pnpm.` En copias limpias de ambos repositorios sin `.env`, `finzen-backend/scripts/ci-verify.sh finzen-backend` y `finzen-backend/scripts/ci-verify.sh finzen-frontend` devolvieron `SDD OK`, `2 passed` y `Limpieza OK`. Actionlint validó los dos workflows. La ejecución hospedada en GitHub queda pendiente de los remotos y de configurar `FINZEN_PEER_REPOSITORY`.
+- CA-04 | `python3 scripts/test-check-specs.py` devolvió `Ran 4 tests` y `OK`. `check-specs.py --changed` rechazó una edición de `V1` en una copia descartable. El handler `Stop` pidió continuar con `FINZEN_SPEC=SDD-999`, reportó el fallo persistente en la segunda llamada y devolvió `FinZen: controles de cierre ejecutados correctamente.` con `SDD-001`. El desarrollador confirmó que aceptó el hook el 29 de noviembre de 2026.
+- CA-05 | `finzen-frontend/scripts/verify.sh` devolvió `Frontend OK: tipos y artefacto estático compilados con pnpm.` En copias limpias de ambos repositorios sin `.env`, `finzen-backend/scripts/ci-verify.sh finzen-backend` y `finzen-backend/scripts/ci-verify.sh finzen-frontend` devolvieron `SDD OK`, `2 passed` y `Limpieza OK`. Actionlint validó los dos workflows. El 29 de noviembre de 2026 el desarrollador confirmó que ambos workflows pasaron en GitHub Actions tras configurar el repositorio vecino.
 
-### Aceptación humana pendiente
+### Aceptación humana y cierre
 
-Abrir `http://127.0.0.1:8080` como visitante. El recorrido usa la portada y prescinde de registros financieros. Comprobar «API conectada a PostgreSQL.» en escritorio y con un ancho móvil. Consultar `GET /api/actuator/health/readiness` en el mismo origen. Se espera `200` con `{"status":"UP"}`. Registrar nombre, fecha y evidencia en `Human-acceptance` después de validar.
+El desarrollador aceptó el recorrido como visitante en `http://127.0.0.1:8080`, con el estado «API conectada a PostgreSQL.» visible en escritorio y ancho móvil. La ruta de disponibilidad desde ese mismo origen devolvió `200` con `{"status":"UP"}` en la comprobación local. La spec pasó a `implemented` tras la confirmación de la autorización del hook `Stop`.
 
 ### Entrega
 
