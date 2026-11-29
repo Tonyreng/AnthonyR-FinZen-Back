@@ -13,7 +13,9 @@
 	<version>0.0.1-SNAPSHOT</version>
 	<name>finzen-backend</name>
 	<properties>
-		<java.version>25</java.version>
+		<java.version>27</java.version>
+		<flyway.version>13.13.0</flyway.version>
+		<postgresql.version>42.7.15</postgresql.version>
 	</properties>
 	<dependencies>
 		<dependency>

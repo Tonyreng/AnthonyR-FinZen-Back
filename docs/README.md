@@ -1,6 +1,6 @@
 # Guía del backend de FinZen
 
-El backend es una API REST en Java 25 con Spring Boot, Spring MVC y PostgreSQL. Se despliega como un monolito modular.
+El backend usa Java 27, Spring Boot 4.2.0, Spring MVC y PostgreSQL 19. Se ejecuta como un monolito modular. La base actual expone una comprobación de disponibilidad y aplica las migraciones al arrancar. Los módulos de negocio se incorporarán con los casos de uso.
 
 | Ruta | Responsabilidad |
 | --- | --- |
@@ -19,12 +19,14 @@ El backend es una API REST en Java 25 con Spring Boot, Spring MVC y PostgreSQL. 
 
 ## Persistencia, verificación y publicación
 
-Las pruebas de integración usan una base PostgreSQL separada y verifican las migraciones, la autorización, la conservación exacta de importes y la atomicidad de las operaciones que escriben varios movimientos. Para una escritura idempotente, guardar la clave y el resultado en la misma transacción permite devolver el resultado original ante una repetición con los mismos datos. Reutilizar la clave con datos distintos devuelve `409 Conflict`. La unicidad se verifica también con solicitudes concurrentes.
+Las comprobaciones actuales cubren la compilación, el arranque con PostgreSQL y las migraciones. Las futuras pruebas de integración usarán una base separada para verificar la autorización, la precisión de los importes y la atomicidad de las operaciones. Cuando se incorporen escrituras idempotentes, se probarán los reintentos concurrentes y la respuesta `409 Conflict` al reutilizar una clave con datos distintos.
 
 Las plantillas `.env.example` y `.env.db.example` describen la configuración de la API y de PostgreSQL. Las credenciales locales quedan fuera de Git y del contexto de construcción. La publicación generará una imagen identificada por versión y digest tras superar las pruebas. Los cambios de esquema documentan sus condiciones de actualización y compatibilidad con la versión anterior de la API.
 
 ## Desarrollo local
 
-- Ejecuta `./mvnw verify` con JDK 25 desde este repositorio para compilar y verificar el proyecto. En Windows, usa `mvnw.cmd verify`.
+- Ejecuta `./mvnw verify` con JDK 27 desde este repositorio para compilar y verificar el proyecto. En Windows, usa `mvnw.cmd verify`.
 - Para ejecutar la API con PostgreSQL y Nginx, sigue `FinZen/docs/entorno-local.md`. También puedes usar `./mvnw spring-boot:run` con un PostgreSQL accesible desde el equipo, los roles y esquemas de `deploy/local/init-db.sql` ya preparados y las variables de `.env.example` exportadas con la URL JDBC del entorno.
 - `GET /api/actuator/health/readiness` responde con el estado de disponibilidad y comprueba la conexión con PostgreSQL. Flyway aplica las migraciones con su propio rol durante el arranque. El rol de ejecución dispone de acceso a los datos de aplicación y el historial de Flyway vive en un esquema separado.
+
+Las propiedades `flyway.version` y `postgresql.version` del `pom.xml` fijan las versiones de Flyway y del controlador JDBC. Al modificarlas, verifica tanto el arranque sobre un volumen nuevo como la validación del historial de migraciones sobre un volumen existente. Con PostgreSQL 19, Flyway 13.13.0 emite un aviso porque su verificación oficial llega a PostgreSQL 18. Las comprobaciones locales de FinZen cubren ambos recorridos en PostgreSQL 19.
