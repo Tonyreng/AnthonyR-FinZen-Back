@@ -1,0 +1,48 @@
+name: finzen
+
+services:
+  web:
+    build: ./finzen-frontend
+    ports:
+      - "127.0.0.1:${FINZEN_WEB_PORT:-8080}:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1/]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./finzen-backend
+    env_file: ./finzen-backend/.env
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, curl, -fsS, --max-time, '3', http://127.0.0.1:8080/api/actuator/health/readiness]
+      start_period: 30s
+      interval: 5s
+      timeout: 4s
+      retries: 10
+
+  db:
+    image: postgres:18-alpine
+    env_file:
+      - ./finzen-backend/.env
+      - ./finzen-backend/.env.db
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./finzen-backend/deploy/local/init-db.sql:/docker-entrypoint-initdb.d/01-finzen.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      start_period: 10s
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
